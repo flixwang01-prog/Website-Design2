@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>铸时纪 CHRONOKEEP — 把每一天的专注，锻造成史诗级通关</title>
+  <meta name="description" content="铸时纪（ChronoKeep）是一款专为创造者、开发者与独立团队打造的新一代像素风生产力应用。融合闪电捕获、可视化时间块排期、沉浸专注结界与周度星图复盘，让每一天都像通关一场精心设计的冒险。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23131b2b'/%3E%3Crect x='2' y='1' width='12' height='2' fill='%23f5c542'/%3E%3Crect x='4' y='4' width='8' height='2' fill='%23f5c542'/%3E%3Crect x='6' y='7' width='4' height='2' fill='%23f5c542'/%3E%3Crect x='4' y='10' width='8' height='2' fill='%23e8f4f8'/%3E%3Crect x='5' y='11' width='6' height='1' fill='%23f5c542'/%3E%3Crect x='2' y='13' width='12' height='2' fill='%23f5c542'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+SC:wght@400;500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Persistent RPG HUD Navigation Bar -->
+  <header class="hud-header" id="hud-header">
+    <div class="hud-inner">
+      <a href="#screen-title" class="hud-brand" id="nav-brand" aria-label="铸时纪 ChronoKeep 首页">
+        <span class="pixel-emblem" aria-hidden="true">
+          <!-- 16x16 Crisp Pixel Hourglass SVG -->
+          <svg viewBox="0 0 16 16" width="28" height="28" shape-rendering="crispEdges">
+            <rect x="2" y="1" width="12" height="2" fill="#f5c542"/>
+            <rect x="3" y="3" width="10" height="1" fill="#b87d24"/>
+            <rect x="4" y="4" width="8" height="2" fill="#e8f4f8"/>
+            <rect x="5" y="4" width="6" height="2" fill="#f5c542"/>
+            <rect x="5" y="6" width="6" height="1" fill="#e8f4f8"/>
+            <rect x="6" y="7" width="4" height="2" fill="#f5c542"/>
+            <rect x="5" y="9" width="6" height="1" fill="#e8f4f8"/>
+            <rect x="4" y="10" width="8" height="2" fill="#e8f4f8"/>
+            <rect x="5" y="11" width="6" height="1" fill="#f5c542"/>
+            <rect x="3" y="12" width="10" height="1" fill="#b87d24"/>
+            <rect x="2" y="13" width="12" height="2" fill="#f5c542"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-cn">铸时纪</span>
+          <span class="brand-en">CHRONOKEEP</span>
+        </span>
+      </a>
+
+      <nav class="hud-nav" aria-label="游戏关卡导航">
+        <a href="#screen-title" class="hud-nav-link is-active" data-screen="screen-title" id="nav-title">
+          <span class="nav-code">01</span> 标题
+        </a>
+        <a href="#screen-map" class="hud-nav-link" data-screen="screen-map" id="nav-map">
+          <span class="nav-code">02</span> 世界地图
+        </a>
+        <a href="#screen-battle" class="hud-nav-link" data-screen="screen-battle" id="nav-battle">
+          <span class="nav-code">03</span> 专注战
+        </a>
+        <a href="#screen-equipment" class="hud-nav-link" data-screen="screen-equipment" id="nav-equipment">
+          <span class="nav-code">04</span> 装备库
+        </a>
+        <a href="#screen-guild" class="hud-nav-link" data-screen="screen-guild" id="nav-guild">
+          <span class="nav-code">05</span> 公会厅
+        </a>
+        <a href="#screen-save" class="hud-nav-link" data-screen="screen-save" id="nav-save">
+          <span class="nav-code">06</span> 存档点
+        </a>
+      </nav>
+
+      <div class="hud-controls">
+        <div class="hud-xp-box" title="探索页面各个游戏画面即可获得专注经验值">
+          <span class="xp-label">XP</span>
+          <span class="xp-value" id="hud-xp-value">0120</span>
+        </div>
+        <button type="button" class="hud-sfx-btn" id="btn-sfx-toggle" aria-pressed="true" title="切换 8-bit 像素音效 (快捷键 M)">
+          <span class="sfx-icon" aria-hidden="true">♪</span>
+          <span id="sfx-label">SFX: ON</span>
+        </button>
+        <a href="#screen-save" class="pixel-btn pixel-btn--gold pixel-btn--sm" id="nav-cta">
+          免费启程
+        </a>
+        <button type="button" class="hud-menu-toggle" id="btn-mobile-menu" aria-expanded="false" aria-controls="mobile-drawer" aria-label="打开关卡菜单">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <a href="#screen-title" class="mobile-link" data-screen="screen-title">01 · 标题画面 — 启程</a>
+      <a href="#screen-map" class="mobile-link" data-screen="screen-map">02 · 世界地图 — 核心工作流</a>
+      <a href="#screen-battle" class="mobile-link" data-screen="screen-battle">03 · Boss 战 — 专注引擎体验</a>
+      <a href="#screen-equipment" class="mobile-link" data-screen="screen-equipment">04 · 装备库 — 全功能圣物</a>
+      <a href="#screen-guild" class="mobile-link" data-screen="screen-guild">05 · 冒险公会 — 真实用户口碑</a>
+      <a href="#screen-save" class="mobile-link" data-screen="screen-save">06 · 存档圣殿 — 价格与下载</a>
+    </div>
+  </header>
+
+  <!-- Right-side Vertical Stage Minimap Rail -->
+  <aside class="stage-rail" aria-label="快速切屏地图">
+    <button type="button" class="stage-dot is-active" data-target="screen-title" id="rail-1" aria-label="跳转到第1屏：标题画面">
+      <span class="stage-tooltip">01 标题画面</span>
+    </button>
+    <button type="button" class="stage-dot" data-target="screen-map" id="rail-2" aria-label="跳转到第2屏：世界地图">
+      <span class="stage-tooltip">02 世界地图</span>
+    </button>
+    <button type="button" class="stage-dot" data-target="screen-battle" id="rail-3" aria-label="跳转到第3屏：专注Boss战">
+      <span class="stage-tooltip">03 专注Boss战</span>
+    </button>
+    <button type="button" class="stage-dot" data-target="screen-equipment" id="rail-4" aria-label="跳转到第4屏：工坊装备库">
+      <span class="stage-tooltip">04 工坊装备库</span>
+    </button>
+    <button type="button" class="stage-dot" data-target="screen-guild" id="rail-5" aria-label="跳转到第5屏：冒险公会厅">
+      <span class="stage-tooltip">05 冒险公会厅</span>
+    </button>
+    <button type="button" class="stage-dot" data-target="screen-save" id="rail-6" aria-label="跳转到第6屏：存档与方案">
+      <span class="stage-tooltip">06 存档圣殿</span>
+    </button>
+  </aside>
+
+  <main id="game-world">
+    <!-- ============================================================
+         SCREEN 01: TITLE SCREEN (HERO)
+    ============================================================ -->
+    <section class="game-screen screen-title" id="screen-title" aria-labelledby="hero-heading">
+      <div class="screen-bg-layer">
+        <img src="assets/hero-citadel.jpg" alt="黎明云海之上的浮空齿轮时序要塞，悬崖边的旅人手提沙漏提灯远眺" class="screen-bg-img screen-bg-img--hero" width="1408" height="768">
+        <div class="screen-scrim screen-scrim--title" aria-hidden="true"></div>
+      </div>
+
+      <div class="screen-container screen-container--title">
+        <div class="title-layout">
+          <div class="title-lockup">
+            <p class="stage-kicker">SCREEN 01 · VER 2.4 · 专注与任务规划工作台</p>
+            <h1 class="hero-title" id="hero-heading">
+              <span class="hero-title-cn">铸时纪</span>
+              <span class="hero-title-en">CHRONOKEEP</span>
+            </h1>
+            <p class="hero-subtitle">
+              把每一天的专注，锻造成史诗级通关。
+            </p>
+            <p class="hero-desc">
+              告别令人窒息的无限待办表格。铸时纪将任务捕获、时间块排期、沉浸心流与周度复盘化作清晰可控的日常关卡——专为独立开发者、设计师与深度创作者打造。
+            </p>
+
+            <!-- Classic JRPG Title Menu -->
+            <div class="rpg-box rpg-box--menu title-menu" role="menu" aria-label="主标题菜单">
+              <div class="title-menu-header">
+                <span class="pixel-tag">SELECT QUEST</span>
+                <span class="menu-hint">↑ ↓ 或点击选择</span>
+              </div>
+              <ul class="title-menu-list" id="title-menu-list">
+                <li>
+                  <button type="button" class="title-menu-item is-selected" data-action="scroll" data-target="screen-save" id="menu-start-new">
+                    <span class="menu-cursor" aria-hidden="true">▶</span>
+                    <span class="menu-label">开始新旅程</span>
+                    <span class="menu-sub">14 天免费试用 · 无需绑卡</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="title-menu-item" data-action="scroll" data-target="screen-map" id="menu-world-map">
+                    <span class="menu-cursor" aria-hidden="true">▶</span>
+                    <span class="menu-label">打开世界地图</span>
+                    <span class="menu-sub">4 步看懂每日专注工作流</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="title-menu-item" data-action="scroll" data-target="screen-battle" id="menu-boss-fight">
+                    <span class="menu-cursor" aria-hidden="true">▶</span>
+                    <span class="menu-label">直面拖延巨兽</span>
+                    <span class="menu-sub">可试玩的专注引擎 Boss 战</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Title Screen Status Bar -->
+        <div class="title-footer-bar">
+          <div class="platform-strip">
+            <span class="strip-label">SUPPORTED PLATFORMS</span>
+            <span class="strip-items">macOS · Windows · iOS · Web · 本地优先 60FPS</span>
+          </div>
+          <a href="#screen-map" class="scroll-prompt" id="btn-scroll-down">
+            <span class="blink-text">PRESS ↓ TO CONTINUE</span>
+            <span class="scroll-arrow" aria-hidden="true">▼</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pixel Dither Transition Divider -->
+    <div class="pixel-divider pixel-divider--dawn" aria-hidden="true"></div>
+
+    <!-- ============================================================
+         SCREEN 02: OVERWORLD STAGE SELECT (CORE WORKFLOW)
+    ============================================================ -->
+    <section class="game-screen screen-map" id="screen-map" aria-labelledby="map-heading">
+      <div class="screen-container screen-container--framed">
+        <div class="screen-header-bar">
+          <div>
+            <p class="stage-kicker stage-kicker--light">SCREEN 02 · WORLD 1 OVERWORLD</p>
+            <h2 class="screen-heading" id="map-heading">每日工作流大地图：四个关卡，走完高效一天</h2>
+          </div>
+          <div class="stage-progress-hud" aria-live="polite">
+            <span class="hud-mini-label">CURRENT AREA</span>
+            <span class="hud-mini-val" id="map-current-code">STAGE 1-1 · 晨曦营地</span>
+          </div>
+        </div>
+
+        <!-- Framed 16:9 Interactive Overworld Viewport -->
+        <div class="game-viewport map-viewport" id="overworld-viewport">
+          <div class="viewport-stage">
+            <img src="assets/overworld-map.jpg" alt="16-bit 像素风格翡翠岛屿大地图，由石板路串联起晨曦营地、齿轮钟楼村、瀑布书塔和星象圣殿四座地标" class="viewport-bg-img" width="1408" height="768">
+
+            <!-- Subtle pixel compass overlay -->
+            <div class="map-compass" aria-hidden="true">N ▲</div>
+
+            <!-- Animated Pixel Hero Marker that travels between landmarks -->
+            <div class="map-hero-marker" id="map-hero-marker" style="left: 24%; top: 63%;" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="34" height="34" shape-rendering="crispEdges">
+                <!-- Pixel Hero Sprite -->
+                <rect x="5" y="1" width="6" height="2" fill="#2d7a78"/>
+                <rect x="4" y="3" width="8" height="2" fill="#2d7a78"/>
+                <rect x="5" y="5" width="6" height="3" fill="#f7c99a"/>
+                <rect x="6" y="6" width="1" height="1" fill="#141b29"/>
+                <rect x="9" y="6" width="1" height="1" fill="#141b29"/>
+                <rect x="4" y="8" width="8" height="4" fill="#3a9d8f"/>
+                <rect x="6" y="8" width="4" height="3" fill="#f5c542"/>
+                <rect x="5" y="12" width="2" height="3" fill="#5b3a29"/>
+                <rect x="9" y="12" width="2" height="3" fill="#5b3a29"/>
+              </svg>
+            </div>
+
+            <!-- 4 Interactive Landmark Pins aligned precisely to the generated overworld map -->
+            <button type="button" class="map-pin is-active" data-stage="0" id="map-pin-1" style="left: 24%; top: 63%;" aria-pressed="true">
+              <span class="pin-beacon"></span>
+              <span class="pin-plate">1-1 晨曦营地</span>
+            </button>
+
+            <button type="button" class="map-pin" data-stage="1" id="map-pin-2" style="left: 28%; top: 32%;" aria-pressed="false">
+              <span class="pin-beacon"></span>
+              <span class="pin-plate">1-2 齿轮钟楼</span>
+            </button>
+
+            <button type="button" class="map-pin" data-stage="2" id="map-pin-3" style="left: 75%; top: 28%;" aria-pressed="false">
+              <span class="pin-beacon"></span>
+              <span class="pin-plate">1-3 瀑布书塔</span>
+            </button>
+
+            <button type="button" class="map-pin" data-stage="3" id="map-pin-4" style="left: 82%; top: 63%;" aria-pressed="false">
+              <span class="pin-beacon"></span>
+              <span class="pin-plate">1-4 星象圣殿</span>
+            </button>
+          </div>
+
+          <!-- Docked Bottom JRPG Stage Info Dialogue Box -->
+          <div class="rpg-box rpg-box--dialogue map-dialogue" id="map-dialogue-box" aria-live="polite">
+            <div class="dialogue-meta-col">
+              <span class="pixel-badge pixel-badge--amber" id="map-stage-badge">STAGE 1-1</span>
+              <h3 class="dialogue-title" id="map-stage-title">晨曦营地 · 0.4 秒闪电捕获</h3>
+              <p class="dialogue-subtitle" id="map-stage-role">INBOX &amp; QUICK CAPTURE</p>
+            </div>
+            <div class="dialogue-body-col">
+              <p class="dialogue-copy" id="map-stage-desc">
+                无论身处代码编辑器还是全屏设计稿，按下全局快捷键 ⌘K 即可瞬间唤出任务胶囊。支持自然语言识别日期与标签，清空大脑内存只需半秒。
+              </p>
+              <div class="dialogue-specs" id="map-stage-specs">
+                <span class="spec-chip">⚡ 0.4s 极速唤出</span>
+                <span class="spec-chip">✦ 自然语言解析</span>
+                <span class="spec-chip">❖ 离线本地优先</span>
+              </div>
+            </div>
+            <div class="dialogue-nav-col">
+              <button type="button" class="pixel-btn pixel-btn--slate pixel-btn--sm" id="btn-map-prev" aria-label="上一关卡">◀ 上一关</button>
+              <button type="button" class="pixel-btn pixel-btn--gold pixel-btn--sm" id="btn-map-next" aria-label="下一关卡">下一关 ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="pixel-divider pixel-divider--dusk" aria-hidden="true"></div>
+
+    <!-- ============================================================
+         SCREEN 03: BOSS BATTLE SCREEN (INTERACTIVE FOCUS ENGINE)
+    ============================================================ -->
+    <section class="game-screen screen-battle" id="screen-battle" aria-labelledby="battle-heading">
+      <div class="screen-container screen-container--framed">
+        <div class="screen-header-bar">
+          <div>
+            <p class="stage-kicker stage-kicker--light">SCREEN 03 · BOSS ENCOUNTER · 可试玩演示</p>
+            <h2 class="screen-heading" id="battle-heading">用四项核心技能，击碎你的「拖延与碎片化巨兽」</h2>
+          </div>
+          <button type="button" class="pixel-btn pixel-btn--slate pixel-btn--sm" id="btn-battle-reset">
+            ↻ 重置战斗
+          </button>
+        </div>
+
+        <!-- Framed 16:9 Boss Battle Arena -->
+        <div class="game-viewport battle-viewport" id="battle-viewport">
+          <img src="assets/boss-battle.jpg" alt="落日云端石桥上的像素 Boss 战画面：手持金色沙漏法杖的旅人对峙由闹钟与便签组成的庞大机械巨兽" class="viewport-bg-img battle-bg-img" id="battle-bg-img" width="1408" height="768">
+
+          <!-- Hit Flash & Floating Damage Number Layer -->
+          <div class="battle-fx-layer" id="battle-fx-layer" aria-hidden="true"></div>
+
+          <!-- Top Battle HUD Overlay (Positioned in open sunset sky) -->
+          <div class="battle-top-hud">
+            <!-- Hero Status Card -->
+            <div class="rpg-box rpg-box--hud hero-hud">
+              <div class="hud-row">
+                <span class="hud-name">创造者 · LV.42</span>
+                <span class="hud-status-tag" id="hero-buff-tag">心流待命</span>
+              </div>
+              <div class="meter-row">
+                <span class="meter-label">专注</span>
+                <div class="pixel-bar">
+                  <div class="pixel-bar-fill pixel-bar-fill--emerald" id="hero-focus-bar" style="width: 100%;"></div>
+                </div>
+                <span class="meter-num" id="hero-focus-text">100/100</span>
+              </div>
+            </div>
+
+            <!-- VS Emblem -->
+            <div class="battle-vs-badge" aria-hidden="true">VS</div>
+
+            <!-- Boss HP Bar -->
+            <div class="rpg-box rpg-box--hud boss-hud" id="boss-hud-box">
+              <div class="hud-row">
+                <span class="hud-name boss-name">BOSS · 拖延与碎片化巨兽</span>
+                <span class="boss-lv">LV.99</span>
+              </div>
+              <div class="meter-row">
+                <span class="meter-label meter-label--crimson">HP</span>
+                <div class="pixel-bar pixel-bar--boss">
+                  <div class="pixel-bar-fill pixel-bar-fill--crimson" id="boss-hp-bar" style="width: 100%;"></div>
+                </div>
+                <span class="meter-num" id="boss-hp-text">8,000 / 8,000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Victory Overlay Banner (Hidden until Boss HP == 0) -->
+          <div class="battle-victory-banner" id="battle-victory-banner" hidden>
+            <div class="rpg-box rpg-box--victory">
+              <p class="victory-kicker">★ STAGE CLEAR · 干扰已彻底清除 ★</p>
+              <h3 class="victory-title">你刚刚夺回了每日 2.4 小时深度专注时间</h3>
+              <p class="victory-desc">这就是铸时纪每天为你做的事：减少切换损耗，守住真正重要的产出窗口。</p>
+              <div class="victory-actions">
+                <a href="#screen-save" class="pixel-btn pixel-btn--gold" id="btn-victory-cta">领取我的 14 天免费存档</a>
+                <button type="button" class="pixel-btn pixel-btn--slate" id="btn-victory-replay">再挑战一次</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom JRPG Command & Battle Log Dock -->
+          <div class="battle-bottom-dock">
+            <div class="rpg-box rpg-box--dialogue battle-log-panel" aria-live="polite">
+              <div class="battle-log-header">
+                <span class="pixel-tag" id="battle-turn-tag">BATTLE LOG · TURN 01</span>
+                <span class="battle-feature-badge" id="battle-feature-tag">点击右侧技能发起反击</span>
+              </div>
+              <p class="battle-log-text" id="battle-log-text">
+                「拖延与碎片化巨兽」发动了『99+ 未读红点风暴』！你的注意力正在被切碎——请选择右侧的一项铸时纪核心功能，施放专注反击！
+              </p>
+            </div>
+
+            <div class="rpg-box rpg-box--commands battle-commands" role="group" aria-label="生产力反击技能">
+              <button type="button" class="battle-skill-btn" data-skill="focus-slash" id="skill-focus-slash">
+                <span class="skill-icon" aria-hidden="true">⚔</span>
+                <span class="skill-text">
+                  <span class="skill-name">专注斩击</span>
+                  <span class="skill-meta">一键免打扰屏蔽 · -2,400</span>
+                </span>
+              </button>
+              <button type="button" class="battle-skill-btn" data-skill="time-barrier" id="skill-time-barrier">
+                <span class="skill-icon" aria-hidden="true">◈</span>
+                <span class="skill-text">
+                  <span class="skill-name">时间块结界</span>
+                  <span class="skill-meta">日程自动重排 · -2,200</span>
+                </span>
+              </button>
+              <button type="button" class="battle-skill-btn" data-skill="ai-split" id="skill-ai-split">
+                <span class="skill-icon" aria-hidden="true">✦</span>
+                <span class="skill-text">
+                  <span class="skill-name">AI 拆解术</span>
+                  <span class="skill-meta">大项目化整为零 · -2,000</span>
+                </span>
+              </button>
+              <button type="button" class="battle-skill-btn" data-skill="evening-clear" id="skill-evening-clear">
+                <span class="skill-icon" aria-hidden="true">❖</span>
+                <span class="skill-text">
+                  <span class="skill-name">晚间清空术</span>
+                  <span class="skill-meta">5 分钟收尾仪式 · -1,800</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="pixel-divider pixel-divider--wood" aria-hidden="true"></div>
+
+    <!-- ============================================================
+         SCREEN 04: EQUIPMENT & INVENTORY SCREEN (FEATURES & ECOSYSTEM)
+    ============================================================ -->
+    <section class="game-screen screen-equipment" id="screen-equipment" aria-labelledby="equipment-heading">
+      <div class="screen-bg-layer">
+        <img src="assets/workshop-inventory.jpg" alt="暮色中温暖灯火照亮的像素风钟表与学者工坊，书架、黄铜台灯、蓝图卷轴与热咖啡映衬窗外夜空" class="screen-bg-img" width="1408" height="768">
+        <div class="screen-scrim screen-scrim--workshop" aria-hidden="true"></div>
+      </div>
+
+      <div class="screen-container screen-container--workshop">
+        <div class="screen-header-bar screen-header-bar--overlay">
+          <div>
+            <p class="stage-kicker">SCREEN 04 · EQUIPMENT &amp; RELICS</p>
+            <h2 class="screen-heading" id="equipment-heading">钟表工坊装备库：为深度工作打磨的八件效率圣物</h2>
+          </div>
+          <div class="stage-progress-hud">
+            <span class="hud-mini-label">EQUIPPED</span>
+            <span class="hud-mini-val">8 / 8 RELICS</span>
+          </div>
+        </div>
+
+        <div class="equipment-grid">
+          <!-- Left Panel: Character / Workspace Stats -->
+          <aside class="rpg-box rpg-box--panel stats-panel">
+            <div class="char-header">
+              <div class="char-portrait" aria-hidden="true">
+                <!-- 16x16 Crisp Pixel Clockmaker Crest SVG -->
+                <svg viewBox="0 0 16 16" width="52" height="52" shape-rendering="crispEdges">
+                  <rect width="16" height="16" fill="#1f2d42"/>
+                  <rect x="4" y="2" width="8" height="2" fill="#3a9d8f"/>
+                  <rect x="3" y="4" width="10" height="2" fill="#2d7a78"/>
+                  <rect x="4" y="6" width="8" height="4" fill="#f7c99a"/>
+                  <rect x="5" y="7" width="2" height="1" fill="#141b29"/>
+                  <rect x="9" y="7" width="2" height="1" fill="#141b29"/>
+                  <rect x="3" y="10" width="10" height="5" fill="#2d7a78"/>
+                  <rect x="6" y="10" width="4" height="4" fill="#f5c542"/>
+                  <rect x="7" y="11" width="2" height="2" fill="#fbf4e4"/>
+                </svg>
+              </div>
+              <div>
+                <p class="char-class">WORKSPACE BUILD</p>
+                <h3 class="char-name">铸时工作台 v2.4</h3>
+                <p class="char-sub">极速原生内核 · 离线可用</p>
+              </div>
+            </div>
+
+            <div class="stat-list">
+              <div class="stat-item">
+                <div class="stat-top"><span>响应帧率 (FPS)</span><span class="stat-num">99</span></div>
+                <div class="pixel-bar"><div class="pixel-bar-fill pixel-bar-fill--gold" style="width: 99%;"></div></div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-top"><span>跨端同步 (SYNC)</span><span class="stat-num">96</span></div>
+                <div class="pixel-bar"><div class="pixel-bar-fill pixel-bar-fill--cyan" style="width: 96%;"></div></div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-top"><span>端到端加密 (SEC)</span><span class="stat-num">100</span></div>
+                <div class="pixel-bar"><div class="pixel-bar-fill pixel-bar-fill--emerald" style="width: 100%;"></div></div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-top"><span>工具链联动 (API)</span><span class="stat-num">92</span></div>
+                <div class="pixel-bar"><div class="pixel-bar-fill pixel-bar-fill--amber" style="width: 92%;"></div></div>
+              </div>
+            </div>
+
+            <div class="integration-shelf">
+              <p class="shelf-title">已激活生态传送门</p>
+              <div class="shelf-tags">
+                <span class="pixel-chip">Google Calendar</span>
+                <span class="pixel-chip">Apple 日历</span>
+                <span class="pixel-chip">GitHub</span>
+                <span class="pixel-chip">Linear</span>
+                <span class="pixel-chip">Notion</span>
+                <span class="pixel-chip">Slack</span>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Panel: 8-Slot Pixel Relic Inventory + Inspector -->
+          <div class="inventory-main">
+            <div class="rpg-box rpg-box--panel inventory-grid-panel">
+              <div class="inventory-panel-head">
+                <span class="pixel-tag">SELECT RELIC TO INSPECT</span>
+                <span class="inventory-hint">点击任意圣物查看详细能力</span>
+              </div>
+
+              <div class="relic-slots" role="listbox" aria-label="效率圣物装备列表">
+                <button type="button" class="relic-slot is-active" data-relic="0" id="relic-0" role="option" aria-selected="true">
+                  <span class="relic-svg" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+                      <rect x="3" y="2" width="10" height="2" fill="#e8c88c"/>
+                      <rect x="2" y="4" width="12" height="8" fill="#fbf4e4"/>
+                      <rect x="4" y="6" width="8" height="1" fill="#6b5134"/>
+                      <rect x="4" y="8" width="6" height="1" fill="#6b5134"/>
+                      <rect x="4" y="10" width="7" height="1" fill="#3a9d8f"/>
+                      <rect x="3" y="12" width="10" height="2" fill="#c99e56"/>
+                    </svg>
+                  </span>
+                  <span class="relic-name">双链笔记卷轴</span>
+                  <span class="relic-rank">SSR</span>
+                </button>
+
+                <button type="button" class="relic-slot" data-relic="1" id="relic-1" role="option" aria-selected="false">
+                  <span class="relic-svg" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+                      <rect x="6" y="1" width="4" height="2" fill="#f5c542"/>
+                      <rect x="4" y="3" width="8" height="10" fill="#f5c542"/>
+                      <rect x="3" y="5" width="10" height="6" fill="#f5c542"/>
+                      <rect x="5" y="5" width="6" height="6" fill="#fbf4e4"/>
+                      <rect x="7" y="6" width="1" height="3" fill="#141b29"/>
+                      <rect x="7" y="8" width="3" height="1" fill="#d94e4e"/>
+                    </svg>
+                  </span>
+                  <span class="relic-name">日历同步怀表</span>
+                  <span class="relic-rank">SSR</span>
+                </button>
+
+                <button type="button" class="relic-slot" data-relic="2" id="relic-2" role="option" aria-selected="false">
+                  <span class="relic-svg" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+                      <rect x="2" y="4" width="12" height="8" fill="#2c3a52"/>
+                      <rect x="3" y="5" width="10" height="6" fill="#141b29"/>
+                      <rect x="4" y="6" width="2" height="2" fill="#f5c542"/>
+                      <rect x="7" y="6" width="2" height="2" fill="#e8f4f8"/>
+                      <rect x="10" y="6" width="2" height="2" fill="#3da368"/>
+                      <rect x="5" y="9" width="6" height="1" fill="#9fb2cc"/>
+                    </svg>
+                  </span>
+                  <span class="relic-name">快捷键指挥棒</span>
+                  <span class="relic-rank">SR</span>
+                </button>
+
+                <button type="button" class="relic-slot" data-relic="3" id="relic-3" role="option" aria-selected="false">
+                  <span class="relic-svg" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+                      <rect x="7" y="1" width="2" height="2" fill="#9ae6ff"/>
+                      <rect x="5" y="3" width="6" height="3" fill="#4cc9f0"/>
+                      <rect x="4" y="6" width="8" height="4" fill="#3b82a6"/>
+                      <rect x="6" y="5" width="2" height="4" fill="#e8f9ff"/>
+                      <rect x="5" y="10" width="6" height="3" fill="#4cc9f0"/>
+                      <rect x="7" y="13" width="2" height="2" fill="#2a5d7c"/>
+                    </svg>
+                  </span>
+                  <span class="relic-name">云存档水晶</span>
+                  <span class="relic-rank">SSR</span>
+                </button>
+
+                <button type="button" class="relic-slot" data-relic="4" id="relic-4" role="option" aria-selected="false">
+                  <span class="relic-svg" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+                      <rect x="7" y="2" width="2" height="2" fill="#ff7b54"/>
+                      <rect x="5" y="4" width="6" height="3" fill="#f5a623"/>
+                      <rect x="4" y="7" width="8" height="4" fill="#d94e4e"/>
+                      <rect x="6" y="7" width="4" height="4" fill="#ffe169"/>
+                      <rect x="5" y="11" width="6" height="2" fill="#d94e4e"/>
+                    </svg>
+                  </span>
+                  <span class="relic-name">习惯连击护符</span>
+                  <span class="relic-rank">SR</span>
+                </button>
+
+                <button type="button" class="relic-slot" data-relic="5" id="relic-5" role="option" aria-selected="false">
+                  <span class="relic-svg" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+                      <rect x="2" y="2" width="12" height="12" fill="#7c5230"/>
+                      <rect x="3" y="3" width="10" height="10" fill="#c4955e"/>
+                      <rect x="4" y="4" width="3" height="4" fill="#fbf4e4"/>
+                      <rect x="9" y="4" width="3" height="3" fill="#f5c542"/>
+                      <rect x="4" y="9" width="4" height="3" fill="#3da368"/>
+                      <rect x="9" y="8" width="3" height="4" fill="#fbf4e4"/>
+                    </svg>
+                  </span>
+                  <span class="relic-name">公会协作看板</span>
+                  <span class="relic-rank">SR</span>
+                </button>
+
+                <button type="button" class="relic-slot" data-relic="6" id="relic-6" role="option" aria-selected="false">
+                  <span class="relic-svg" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+                      <rect x="4" y="2" width="8" height="2" fill="#3da368"/>
+                      <rect x="2" y="4" width="2" height="8" fill="#3da368"/>
+                      <rect x="12" y="4" width="2" height="8" fill="#3da368"/>
+                      <rect x="4" y="12" width="8" height="2" fill="#3da368"/>
+                      <rect x="4" y="4" width="8" height="8" fill="#18362a"/>
+                      <rect x="6" y="6" width="4" height="4" fill="#80ed99"/>
+                    </svg>
+                  </span>
+                  <span class="relic-name">开发者传送门</span>
+                  <span class="relic-rank">SSR</span>
+                </button>
+
+                <button type="button" class="relic-slot" data-relic="7" id="relic-7" role="option" aria-selected="false">
+                  <span class="relic-svg" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="32" height="32" shape-rendering="crispEdges">
+                      <rect x="2" y="3" width="3" height="3" fill="#9fb2cc"/>
+                      <rect x="6" y="3" width="4" height="3" fill="#9fb2cc"/>
+                      <rect x="11" y="3" width="3" height="3" fill="#9fb2cc"/>
+                      <rect x="2" y="6" width="12" height="8" fill="#687c99"/>
+                      <rect x="6" y="9" width="4" height="5" fill="#141b29"/>
+                      <rect x="7" y="10" width="2" height="2" fill="#f5c542"/>
+                    </svg>
+                  </span>
+                  <span class="relic-name">离线本地堡垒</span>
+                  <span class="relic-rank">SSR</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Relic Item Inspector Box -->
+            <div class="rpg-box rpg-box--inspector relic-inspector" id="relic-inspector" aria-live="polite">
+              <div class="inspector-top">
+                <div>
+                  <span class="pixel-badge pixel-badge--gold" id="relic-detail-type">核心圣物 · NOTE ENGINE</span>
+                  <h3 class="inspector-title" id="relic-detail-name">双链笔记卷轴</h3>
+                </div>
+                <span class="inspector-bonus" id="relic-detail-bonus">知识复用率 +65%</span>
+              </div>
+              <p class="inspector-desc" id="relic-detail-desc">
+                每个任务都可以直接展开成完整的 Markdown 文档，支持 [[双向链接]]、代码块与会议纪要。任务上下文与灵感沉淀永远在一起，不再四处翻找文档。
+              </p>
+              <div class="inspector-bullets" id="relic-detail-bullets">
+                <span>▸ 完整 Markdown + 代码高亮</span>
+                <span>▸ 任务与知识库双向跳转</span>
+                <span>▸ 支持导出纯文本随时带走</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="pixel-divider pixel-divider--hearth" aria-hidden="true"></div>
+
+    <!-- ============================================================
+         SCREEN 05: ADVENTURERS' GUILD TAVERN (TESTIMONIALS & PROOF)
+    ============================================================ -->
+    <section class="game-screen screen-guild" id="screen-guild" aria-labelledby="guild-heading">
+      <div class="screen-bg-layer">
+        <img src="assets/tavern-guild.jpg" alt="壁炉炉火噼啪作响的像素冒险者公会酒馆，旅人们围坐木桌讨论任务卷轴，墙上挂满悬赏公告板" class="screen-bg-img" width="1408" height="768">
+        <div class="screen-scrim screen-scrim--guild" aria-hidden="true"></div>
+      </div>
+
+      <div class="screen-container screen-container--guild">
+        <!-- Top Guild Noticeboard Stats Ribbon -->
+        <div class="guild-top-row">
+          <div>
+            <p class="stage-kicker">SCREEN 05 · ADVENTURERS' GUILD HALL</p>
+            <h2 class="screen-heading" id="guild-heading">炉火旁的冒险者公会：听听通关者的真实战报</h2>
+          </div>
+
+          <div class="rpg-box rpg-box--notice guild-stats-board">
+            <div class="guild-stat">
+              <span class="guild-stat-val">120,000+</span>
+              <span class="guild-stat-label">活跃冒险者</span>
+            </div>
+            <div class="guild-stat-sep" aria-hidden="true"></div>
+            <div class="guild-stat">
+              <span class="guild-stat-val">3.8M+</span>
+              <span class="guild-stat-label">已通关专注任务</span>
+            </div>
+            <div class="guild-stat-sep" aria-hidden="true"></div>
+            <div class="guild-stat">
+              <span class="guild-stat-val">4.9 / 5.0</span>
+              <span class="guild-stat-label">应用商店评分</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom NPC Selection & RPG Dialogue Box (leaving fireplace & tavern scene open in middle!) -->
+        <div class="guild-bottom-stage">
+          <!-- 4 Selectable NPC Portrait Tabs -->
+          <div class="npc-selector" role="tablist" aria-label="选择冒险者听取评价">
+            <button type="button" class="npc-tab is-active" data-npc="0" id="npc-tab-0" role="tab" aria-selected="true">
+              <span class="npc-avatar npc-avatar--teal" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="38" height="38" shape-rendering="crispEdges">
+                  <rect width="16" height="16" fill="#1b2a3d"/>
+                  <rect x="4" y="2" width="8" height="3" fill="#2d3a4b"/>
+                  <rect x="4" y="5" width="8" height="5" fill="#f5c69c"/>
+                  <rect x="5" y="7" width="2" height="1" fill="#141b29"/>
+                  <rect x="9" y="7" width="2" height="1" fill="#141b29"/>
+                  <rect x="4" y="6" width="8" height="1" fill="#4cc9f0"/>
+                  <rect x="3" y="10" width="10" height="6" fill="#2e6f73"/>
+                  <rect x="6" y="11" width="4" height="3" fill="#f5c542"/>
+                </svg>
+              </span>
+              <span class="npc-meta">
+                <span class="npc-name">林致远</span>
+                <span class="npc-role">LV.44 独立开发者</span>
+              </span>
+            </button>
+
+            <button type="button" class="npc-tab" data-npc="1" id="npc-tab-1" role="tab" aria-selected="false">
+              <span class="npc-avatar npc-avatar--amber" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="38" height="38" shape-rendering="crispEdges">
+                  <rect width="16" height="16" fill="#2c221d"/>
+                  <rect x="3" y="2" width="10" height="4" fill="#9c4a2d"/>
+                  <rect x="3" y="6" width="2" height="5" fill="#9c4a2d"/>
+                  <rect x="11" y="6" width="2" height="5" fill="#9c4a2d"/>
+                  <rect x="5" y="5" width="6" height="5" fill="#fad2ae"/>
+                  <rect x="6" y="7" width="1" height="1" fill="#141b29"/>
+                  <rect x="9" y="7" width="1" height="1" fill="#141b29"/>
+                  <rect x="3" y="10" width="10" height="6" fill="#d97b3e"/>
+                  <rect x="6" y="10" width="4" height="2" fill="#fbf4e4"/>
+                </svg>
+              </span>
+              <span class="npc-meta">
+                <span class="npc-name">苏明月</span>
+                <span class="npc-role">LV.39 产品设计师</span>
+              </span>
+            </button>
+
+            <button type="button" class="npc-tab" data-npc="2" id="npc-tab-2" role="tab" aria-selected="false">
+              <span class="npc-avatar npc-avatar--emerald" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="38" height="38" shape-rendering="crispEdges">
+                  <rect width="16" height="16" fill="#192b24"/>
+                  <rect x="4" y="1" width="8" height="3" fill="#3a5a78"/>
+                  <rect x="3" y="4" width="10" height="1" fill="#f5c542"/>
+                  <rect x="4" y="5" width="8" height="5" fill="#f2c49b"/>
+                  <rect x="5" y="7" width="2" height="1" fill="#141b29"/>
+                  <rect x="9" y="7" width="2" height="1" fill="#141b29"/>
+                  <rect x="3" y="10" width="10" height="6" fill="#356859"/>
+                  <rect x="7" y="10" width="2" height="5" fill="#fbf4e4"/>
+                </svg>
+              </span>
+              <span class="npc-meta">
+                <span class="npc-name">陈景行</span>
+                <span class="npc-role">LV.52 AI 博士生</span>
+              </span>
+            </button>
+
+            <button type="button" class="npc-tab" data-npc="3" id="npc-tab-3" role="tab" aria-selected="false">
+              <span class="npc-avatar npc-avatar--crimson" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="38" height="38" shape-rendering="crispEdges">
+                  <rect width="16" height="16" fill="#2b1c22"/>
+                  <rect x="4" y="2" width="8" height="3" fill="#4a382e"/>
+                  <rect x="4" y="5" width="8" height="5" fill="#f0be92"/>
+                  <rect x="5" y="7" width="2" height="1" fill="#141b29"/>
+                  <rect x="9" y="7" width="2" height="1" fill="#141b29"/>
+                  <rect x="6" y="9" width="4" height="1" fill="#4a382e"/>
+                  <rect x="3" y="10" width="10" height="6" fill="#a83b3b"/>
+                  <rect x="5" y="10" width="6" height="2" fill="#f5c542"/>
+                </svg>
+              </span>
+              <span class="npc-meta">
+                <span class="npc-name">周然</span>
+                <span class="npc-role">LV.60 工作室主理人</span>
+              </span>
+            </button>
+          </div>
+
+          <!-- Classic JRPG Dialogue Box -->
+          <div class="rpg-box rpg-box--parchment npc-speech-box" aria-live="polite">
+            <div class="speech-header">
+              <div class="speech-speaker">
+                <span class="speaker-name" id="npc-speaker-name">林致远</span>
+                <span class="speaker-title" id="npc-speaker-title">LV.44 独立开发者 · 某开源效率工具作者</span>
+              </div>
+              <span class="pixel-badge pixel-badge--emerald" id="npc-metric-badge">每周多出 9.5h 深度编码</span>
+            </div>
+            <blockquote class="speech-quote" id="npc-quote-text">
+              “以前同时开四个效率工具还是天天救火。换成铸时纪后，每天早上花 3 分钟把 GitHub Issues 拖进时间块，下午开启专注结界直接写完两个核心模块，周交付速度提升了 40%。”
+            </blockquote>
+            <div class="speech-footer">
+              <span class="speech-stars" aria-label="五星好评">★★★★★</span>
+              <span class="speech-continue">点击上方头像切换对话 <span class="blink-arrow" aria-hidden="true">▼</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="pixel-divider pixel-divider--night" aria-hidden="true"></div>
+
+    <!-- ============================================================
+         SCREEN 06: SAVE POINT SHRINE (PRICING & CREATE SAVE FILE CTA)
+    ============================================================ -->
+    <section class="game-screen screen-save" id="screen-save" aria-labelledby="save-heading">
+      <div class="screen-bg-layer">
+        <img src="assets/save-shrine.jpg" alt="星夜悬崖边的像素篝火与悬浮发光水晶存档圣殿，远眺苍翠山谷与新月" class="screen-bg-img" width="1408" height="768">
+        <div class="screen-scrim screen-scrim--save" aria-hidden="true"></div>
+      </div>
+
+      <div class="screen-container screen-container--save">
+        <div class="save-header-row">
+          <div>
+            <p class="stage-kicker">SCREEN 06 · CRYSTAL SAVE SHRINE</p>
+            <h2 class="screen-heading" id="save-heading">选择你的存档位，开启下一章高效冒险</h2>
+          </div>
+
+          <!-- RPG Billing Toggle Switch -->
+          <div class="rpg-box rpg-box--toggle billing-toggle" role="group" aria-label="计费周期切换">
+            <button type="button" class="toggle-opt" data-billing="monthly" id="btn-billing-monthly" aria-pressed="false">
+              月度补给
+            </button>
+            <button type="button" class="toggle-opt is-active" data-billing="yearly" id="btn-billing-yearly" aria-pressed="true">
+              年度远征 <span class="save-badge">省 25%</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Save-Slot Pricing Cards -->
+        <div class="save-slots-grid">
+          <!-- SLOT 01 -->
+          <article class="rpg-box rpg-box--slot save-slot" data-plan="solo">
+            <div class="slot-head">
+              <span class="slot-code">SAVE SLOT 01</span>
+              <span class="slot-mode">FREE MODE</span>
+            </div>
+            <h3 class="slot-title">独行旅人</h3>
+            <p class="slot-desc">适合刚起步的个人规划与轻度日常记录</p>
+            <div class="slot-price">
+              <span class="price-currency">¥</span>
+              <span class="price-amount" data-monthly="0" data-yearly="0">0</span>
+              <span class="price-unit">/ 月</span>
+            </div>
+            <ul class="slot-features">
+              <li>无限任务、子任务与每日清单</li>
+              <li>基础 25 分钟像素番茄钟</li>
+              <li>本地离线数据堡垒（单设备）</li>
+              <li>完整键盘流快捷键支持</li>
+            </ul>
+            <button type="button" class="pixel-btn pixel-btn--slate slot-cta-btn" data-select-plan="独行旅人（免费版）" id="btn-plan-solo">
+              选择免费存档
+            </button>
+          </article>
+
+          <!-- SLOT 02 (Featured) -->
+          <article class="rpg-box rpg-box--slot save-slot save-slot--featured" data-plan="hero">
+            <div class="slot-head">
+              <span class="slot-code">SAVE SLOT 02</span>
+              <span class="slot-mode slot-mode--gold">★ 冒险者首选</span>
+            </div>
+            <h3 class="slot-title">铸时大师</h3>
+            <p class="slot-desc">解锁全平台同步、日历排期与深度专注引擎</p>
+            <div class="slot-price">
+              <span class="price-currency">¥</span>
+              <span class="price-amount" data-monthly="38" data-yearly="29">29</span>
+              <span class="price-unit">/ 月</span>
+            </div>
+            <ul class="slot-features">
+              <li>包含「独行旅人」全部能力</li>
+              <li>macOS / Win / iOS / Web 实时云存档</li>
+              <li>Google &amp; Apple 日历双向时间块排期</li>
+              <li>AI 巨型任务自动拆解 + 晚间复盘星图</li>
+              <li>全套白噪音音景 + GitHub / Linear 联动</li>
+            </ul>
+            <button type="button" class="pixel-btn pixel-btn--gold slot-cta-btn" data-select-plan="铸时大师（14天免费试用）" id="btn-plan-hero">
+              ▶ 开启 14 天免费试玩
+            </button>
+          </article>
+
+          <!-- SLOT 03 -->
+          <article class="rpg-box rpg-box--slot save-slot" data-plan="guild">
+            <div class="slot-head">
+              <span class="slot-code">SAVE SLOT 03</span>
+              <span class="slot-mode">CO-OP MODE</span>
+            </div>
+            <h3 class="slot-title">冒险公会</h3>
+            <p class="slot-desc">适合 3–50 人追求高效交付的创作与研发团队</p>
+            <div class="slot-price">
+              <span class="price-currency">¥</span>
+              <span class="price-amount" data-monthly="98" data-yearly="74">74</span>
+              <span class="price-unit">/ 人 / 月</span>
+            </div>
+            <ul class="slot-features">
+              <li>包含「铸时大师」全部能力</li>
+              <li>团队共享公会任务板与里程碑</li>
+              <li>成员精力容量视图与过载预警</li>
+              <li>Slack / 飞书专注状态自动同步</li>
+              <li>专属数据迁移与优先响应支持</li>
+            </ul>
+            <button type="button" class="pixel-btn pixel-btn--slate slot-cta-btn" data-select-plan="冒险公会（团队试用）" id="btn-plan-guild">
+              创建公会空间
+            </button>
+          </article>
+        </div>
+
+        <!-- Interactive Create Save File Form -->
+        <div class="rpg-box rpg-box--saveform save-form-panel" id="save-form-panel">
+          <div class="save-form-intro">
+            <span class="pixel-badge pixel-badge--cyan">NEW SAVE FILE</span>
+            <h3 class="save-form-title">在水晶圣殿刻录你的专属存档</h3>
+            <p class="save-form-sub">已选方案：<strong id="selected-plan-label">铸时大师（14天免费试用）</strong> · 随时取消，数据 100% 归你所有。</p>
+          </div>
+
+          <form class="save-form" id="create-save-form" novalidate>
+            <div class="form-field">
+              <label for="input-hero-name" class="form-label">冒险者代号</label>
+              <input type="text" id="input-hero-name" name="heroName" class="pixel-input" placeholder="例如：星海铁匠" maxlength="24" autocomplete="nickname">
+            </div>
+            <div class="form-field">
+              <label for="input-hero-email" class="form-label">接收下载链接的邮箱 *</label>
+              <input type="email" id="input-hero-email" name="heroEmail" class="pixel-input" placeholder="you@studio.com" required autocomplete="email">
+            </div>
+            <button type="submit" class="pixel-btn pixel-btn--gold save-submit-btn" id="btn-submit-save">
+              ✦ 刻录存档并获取应用
+            </button>
+          </form>
+
+          <p class="form-feedback" id="form-feedback" role="alert" aria-live="polite"></p>
+
+          <!-- Generated Pixel Save Card (Shown after submit) -->
+          <div class="save-receipt" id="save-receipt" hidden>
+            <div class="receipt-head">
+              <span class="pixel-badge pixel-badge--emerald">✓ SAVE FILE #001 RECORDED</span>
+              <span class="receipt-time" id="receipt-time"></span>
+            </div>
+            <p class="receipt-body" id="receipt-body"></p>
+            <div class="receipt-downloads">
+              <button type="button" class="pixel-btn pixel-btn--gold pixel-btn--sm receipt-dl-btn" data-os="macOS (Apple Silicon)">下载 macOS 版</button>
+              <button type="button" class="pixel-btn pixel-btn--slate pixel-btn--sm receipt-dl-btn" data-os="Windows 11">下载 Windows 版</button>
+              <button type="button" class="pixel-btn pixel-btn--slate pixel-btn--sm receipt-dl-btn" data-os="Web 工作台">直接进入 Web 版</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pixel Credits Footer -->
+      <footer class="credits-footer">
+        <div class="credits-inner">
+          <div class="credits-left">
+            <span class="credits-logo">CHRONOKEEP · 铸时纪</span>
+            <span class="credits-copy">© 2026 ChronoKeep Studio. 让专注像游戏一样令人上瘾，却服务于真实人生。</span>
+          </div>
+          <div class="credits-right">
+            <span class="kbd-hint">快捷键：<code>1–6</code> 切换画面 · <code>M</code> 音效开关</span>
+            <a href="#screen-title" class="credits-top-link" id="btn-back-top">▲ 返回标题画面</a>
+          </div>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
