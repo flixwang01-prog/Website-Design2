@@ -157,9 +157,13 @@
   }
 
   function triggerTitleMenuItem(btn) {
-    const targetId = btn.dataset.target;
     PixelSFX.confirm();
     awardXP('title-menu', 25);
+    if (btn.dataset.action === 'link' && btn.dataset.href) {
+      window.location.href = btn.dataset.href;
+      return;
+    }
+    const targetId = btn.dataset.target;
     const target = targetId ? document.getElementById(targetId) : null;
     if (target) {
       target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });

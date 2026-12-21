@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-sky="dawn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>铸时纪 CHRONOKEEP — 像素专注工作台</title>
+  <meta name="description" content="铸时纪（ChronoKeep）像素专注与任务规划工作台：32-bit 暖阳 JRPG 绘本美学、纯指令菜单流、真实昼夜天色联动、游戏打击感反馈与治愈系像素生态养成。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23131b2b'/%3E%3Crect x='2' y='1' width='12' height='2' fill='%23f5c542'/%3E%3Crect x='4' y='4' width='8' height='2' fill='%23f5c542'/%3E%3Crect x='6' y='7' width='4' height='2' fill='%23f5c542'/%3E%3Crect x='4' y='10' width='8' height='2' fill='%23e8f4f8'/%3E%3Crect x='5' y='11' width='6' height='1' fill='%23f5c542'/%3E%3Crect x='2' y='13' width='12' height='2' fill='%23f5c542'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+SC:wght@400;500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- Floating Game-Juice Particles & Damage/XP Popups Layer -->
+  <div class="fx-overlay" id="fx-overlay" aria-hidden="true"></div>
+
+  <!-- Top RPG Command HUD -->
+  <header class="app-hud" id="app-hud">
+    <div class="hud-left">
+      <a href="index.html" class="hud-brand" title="返回铸时纪着陆页" id="btn-back-landing">
+        <span class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="24" height="24" shape-rendering="crispEdges">
+            <rect x="2" y="1" width="12" height="2" fill="#f5c542"/>
+            <rect x="3" y="3" width="10" height="1" fill="#b87d24"/>
+            <rect x="4" y="4" width="8" height="2" fill="#f5c542"/>
+            <rect x="5" y="6" width="6" height="1" fill="#e8f4f8"/>
+            <rect x="6" y="7" width="4" height="2" fill="#f5c542"/>
+            <rect x="5" y="9" width="6" height="1" fill="#e8f4f8"/>
+            <rect x="4" y="10" width="8" height="2" fill="#e8f4f8"/>
+            <rect x="5" y="11" width="6" height="1" fill="#f5c542"/>
+            <rect x="3" y="12" width="10" height="1" fill="#b87d24"/>
+            <rect x="2" y="13" width="12" height="2" fill="#f5c542"/>
+          </svg>
+        </span>
+        <span class="brand-titles">
+          <span class="brand-cn">铸时纪</span>
+          <span class="brand-en">CHRONOKEEP</span>
+        </span>
+      </a>
+
+      <!-- Level & XP Bar -->
+      <div class="hud-level-panel" title="完成任务和专注周期即可升级，解锁生态岛新景观">
+        <span class="hud-lv-badge" id="hud-level-badge">LV.03</span>
+        <div class="hud-xp-track">
+          <div class="hud-xp-top">
+            <span class="hud-xp-label" id="hud-rank-title">晨星见习工匠</span>
+            <span class="hud-xp-nums" id="hud-xp-nums">140 / 300 XP</span>
+          </div>
+          <div class="px-bar px-bar--sm">
+            <div class="px-bar-fill px-bar-fill--gold" id="hud-xp-fill" style="width: 47%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Combo Counter & Cozy Grace Shield -->
+      <div class="hud-badges-group">
+        <div class="hud-stat-chip hud-stat-chip--combo" id="hud-combo-chip" title="连续完成任务可提升心流连击倍率">
+          <span class="chip-k">COMBO</span>
+          <span class="chip-v" id="hud-combo-val">×1</span>
+        </div>
+        <button type="button" class="hud-stat-chip hud-stat-chip--shield" id="btn-hud-shield" title="宽容护盾：生病或休息日可自动保护连续专注天数，绝不制造红字焦虑">
+          <span class="chip-k">❖ 护盾</span>
+          <span class="chip-v" id="hud-shield-val">1/1</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <!-- Dynamic Day-Cycle Switcher (Design Pillar #12) -->
+      <div class="sky-switcher" role="group" aria-label="昼夜天色联动切换">
+        <button type="button" class="sky-btn is-active" data-sky-mode="auto" id="sky-btn-auto" title="跟随现实时间自动切换昼夜天色">自动</button>
+        <button type="button" class="sky-btn" data-sky-mode="dawn" id="sky-btn-dawn" title="切换至晨曦天色">晨曦</button>
+        <button type="button" class="sky-btn" data-sky-mode="noon" id="sky-btn-noon" title="切换至晴昼天色">晴昼</button>
+        <button type="button" class="sky-btn" data-sky-mode="dusk" id="sky-btn-dusk" title="切换至暮光天色">暮光</button>
+        <button type="button" class="sky-btn" data-sky-mode="night" id="sky-btn-night" title="切换至星夜天色">星夜</button>
+      </div>
+
+      <!-- Command Palette Trigger (Design Pillar #6) -->
+      <button type="button" class="px-btn px-btn--slate px-btn--sm" id="btn-open-palette" title="打开指令菜单 (⌘K 或 /)">
+        <span aria-hidden="true">▶</span> 指令台 <kbd>⌘K</kbd>
+      </button>
+
+      <!-- 8-bit SFX Toggle -->
+      <button type="button" class="px-btn px-btn--slate px-btn--sm" id="btn-sfx" aria-pressed="true" title="开关 8-bit 像素音效 (快捷键 M)">
+        <span aria-hidden="true">♪</span> <span id="sfx-state-text">ON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace Shell -->
+  <div class="app-shell">
+    <!-- TOP LIVING PIXEL SANCTUARY DIORAMA (Design Pillars #1, #12, #18) -->
+    <section class="sanctuary-banner rpg-frame" aria-label="治愈系像素生态浮空岛">
+      <div class="sanctuary-canvas-wrap">
+        <canvas id="sanctuary-canvas" width="320" height="92" aria-label="随昼夜天色和你的完成进度实时生长的像素浮空岛"></canvas>
+        <div class="sanctuary-hud-tags">
+          <span class="px-pill px-pill--sky" id="sanctuary-sky-tag">DAWN · 晨曦微光</span>
+          <span class="px-pill px-pill--emerald" id="sanctuary-stage-tag">生态 LV.2 · 繁花草甸</span>
+        </div>
+        <div class="sanctuary-clock-badge" id="sanctuary-clock-badge">09:42</div>
+      </div>
+
+      <div class="sanctuary-companion-bar">
+        <div class="companion-portrait" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="34" height="34" shape-rendering="crispEdges">
+            <rect width="16" height="16" fill="#1b293f"/>
+            <rect x="4" y="2" width="8" height="2" fill="#3a9d8f"/>
+            <rect x="3" y="4" width="10" height="2" fill="#2d7a78"/>
+            <rect x="4" y="6" width="8" height="4" fill="#f7c99a"/>
+            <rect x="5" y="7" width="2" height="1" fill="#141b29"/>
+            <rect x="9" y="7" width="2" height="1" fill="#141b29"/>
+            <rect x="3" y="10" width="10" height="6" fill="#2d7a78"/>
+            <rect x="6" y="10" width="4" height="4" fill="#f5c542"/>
+          </svg>
+        </div>
+        <div class="companion-speech">
+          <p class="companion-line" id="companion-whisper">
+            晨曦已至，岛上的花朵正在舒展。今天不用急着做完所有事，先挑一件最想推进的主线开始吧。
+          </p>
+        </div>
+        <div class="sanctuary-summary-metrics">
+          <div class="mini-metric">
+            <span class="mini-metric-val" id="metric-done-today">2 / 5</span>
+            <span class="mini-metric-lbl">今日通关</span>
+          </div>
+          <div class="mini-metric">
+            <span class="mini-metric-val" id="metric-focus-mins">50m</span>
+            <span class="mini-metric-lbl">专注时长</span>
+          </div>
+          <div class="mini-metric">
+            <span class="mini-metric-val" id="metric-streak-days">5 天</span>
+            <span class="mini-metric-lbl">温柔连击</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TWO-COLUMN JRPG CONSOLE: LEFT COMMAND MENU + RIGHT ACTIVE REALM -->
+    <div class="console-body">
+      <!-- LEFT: JRPG COMMAND MENU RAIL (Design Pillar #6) -->
+      <aside class="command-sidebar">
+        <nav class="rpg-frame command-menu-box" aria-label="主指令导航">
+          <div class="menu-box-header">
+            <span class="px-code">COMMAND MENU</span>
+            <span class="menu-kbd-tip">快捷键 1–4</span>
+          </div>
+          <ul class="command-nav-list" role="tablist">
+            <li>
+              <button type="button" class="cmd-nav-btn is-active" data-realm="quests" id="nav-realm-quests" role="tab" aria-selected="true">
+                <span class="cmd-cursor" aria-hidden="true">▶</span>
+                <span class="cmd-num">01</span>
+                <span class="cmd-label">今日关卡</span>
+                <span class="cmd-count" id="nav-count-quests">3</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="cmd-nav-btn" data-realm="timeline" id="nav-realm-timeline" role="tab" aria-selected="false">
+                <span class="cmd-cursor" aria-hidden="true">▶</span>
+                <span class="cmd-num">02</span>
+                <span class="cmd-label">时间轴排期</span>
+                <span class="cmd-count" id="nav-count-timeline">2</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="cmd-nav-btn" data-realm="focus" id="nav-realm-focus" role="tab" aria-selected="false">
+                <span class="cmd-cursor" aria-hidden="true">▶</span>
+                <span class="cmd-num">03</span>
+                <span class="cmd-label">专注结界</span>
+                <span class="cmd-count" id="nav-focus-badge">IDLE</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="cmd-nav-btn" data-realm="sanctuary" id="nav-realm-sanctuary" role="tab" aria-selected="false">
+                <span class="cmd-cursor" aria-hidden="true">▶</span>
+                <span class="cmd-num">04</span>
+                <span class="cmd-label">生态与复盘</span>
+                <span class="cmd-count" id="nav-sanctuary-lv">LV.2</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Quick Focus Mini-Status Card (Visible across all realms) -->
+        <div class="rpg-frame side-focus-card" id="side-focus-card">
+          <div class="menu-box-header">
+            <span class="px-code">ACTIVE FOCUS</span>
+            <span class="side-timer-readout" id="side-timer-readout">25:00</span>
+          </div>
+          <p class="side-focus-quest" id="side-focus-quest">未绑定任务 · 自由专注模式</p>
+          <div class="side-focus-actions">
+            <button type="button" class="px-btn px-btn--gold px-btn--sm" id="btn-side-timer-toggle">▶ 开启结界</button>
+            <button type="button" class="px-btn px-btn--slate px-btn--sm" id="btn-side-open-focus">详情</button>
+          </div>
+        </div>
+
+        <!-- Keyboard Cheat Sheet -->
+        <div class="rpg-frame side-shortcuts-card">
+          <div class="menu-box-header">
+            <span class="px-code">KEYBOARD FLOW</span>
+          </div>
+          <ul class="shortcut-list">
+            <li><span>打开全局指令台</span><kbd>⌘K /</kbd></li>
+            <li><span>快速锻造新任务</span><kbd>N</kbd></li>
+            <li><span>上下选中任务</span><kbd>↑ ↓</kbd></li>
+            <li><span>完成选中任务</span><kbd>Enter</kbd></li>
+            <li><span>开始/暂停专注</span><kbd>Space</kbd></li>
+            <li><span>切换四个主界面</span><kbd>1 – 4</kbd></li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- RIGHT: ACTIVE WORKSPACE REALMS -->
+      <main class="realm-stage" id="realm-stage">
+        <!-- ==========================================================
+             REALM 01: QUESTS (今日关卡与任务锻造台)
+        ========================================================== -->
+        <section class="realm-panel is-active" id="realm-quests" role="tabpanel" aria-labelledby="nav-realm-quests">
+          <div class="realm-top-bar">
+            <div>
+              <p class="realm-kicker">REALM 01 · DAILY QUESTLOG</p>
+              <h1 class="realm-title">今日关卡</h1>
+            </div>
+            <div class="quest-filters" role="group" aria-label="任务筛选">
+              <button type="button" class="filter-chip is-active" data-filter="all" id="filter-all">全部</button>
+              <button type="button" class="filter-chip" data-filter="active" id="filter-active">待推进</button>
+              <button type="button" class="filter-chip" data-filter="boss" id="filter-boss">★ 主线</button>
+              <button type="button" class="filter-chip" data-filter="done" id="filter-done">已通关</button>
+            </div>
+          </div>
+
+          <!-- Quick Forge Task Form -->
+          <form class="rpg-frame forge-form" id="forge-quest-form">
+            <div class="forge-input-row">
+              <span class="forge-prompt" aria-hidden="true">▶</span>
+              <input type="text" id="input-quest-title" class="forge-input" placeholder="输入你想推进的任务，按回车直接锻造成今日关卡（快捷键 N）..." maxlength="80" autocomplete="off">
+              <button type="submit" class="px-btn px-btn--gold px-btn--sm" id="btn-add-quest">✦ 锻造关卡</button>
+            </div>
+            <div class="forge-options-row">
+              <label class="forge-select-wrap">
+                <span>重要度</span>
+                <select id="select-quest-rank" class="px-select">
+                  <option value="boss">★ 主线 Boss (+150 XP)</option>
+                  <option value="normal" selected>◆ 常规任务 (+80 XP)</option>
+                  <option value="side">○ 支线灵感 (+45 XP)</option>
+                </select>
+              </label>
+              <label class="forge-select-wrap">
+                <span>预计耗时</span>
+                <select id="select-quest-mins" class="px-select">
+                  <option value="15">15 分钟</option>
+                  <option value="25" selected>25 分钟</option>
+                  <option value="50">50 分钟</option>
+                  <option value="90">90 分钟</option>
+                </select>
+              </label>
+              <label class="forge-select-wrap">
+                <span>领域</span>
+                <select id="select-quest-tag" class="px-select">
+                  <option value="开发">开发</option>
+                  <option value="设计">设计</option>
+                  <option value="写作">写作</option>
+                  <option value="生活">生活</option>
+                </select>
+              </label>
+              <label class="forge-select-wrap">
+                <span>排期时段</span>
+                <select id="select-quest-hour" class="px-select">
+                  <option value="">暂不排期</option>
+                  <option value="9">09:00 晨间</option>
+                  <option value="10">10:00 上午</option>
+                  <option value="11">11:00 上午</option>
+                  <option value="14">14:00 下午</option>
+                  <option value="15">15:00 下午</option>
+                  <option value="16">16:00 下午</option>
+                  <option value="19">19:00 傍晚</option>
+                  <option value="20">20:00 晚间</option>
+                </select>
+              </label>
+            </div>
+          </form>
+
+          <!-- Split View: Quest List + Parchment Scroll Inspector -->
+          <div class="quests-workspace">
+            <div class="quest-list-wrap">
+              <div class="quest-list" id="quest-list" role="listbox" aria-label="今日任务列表"></div>
+            </div>
+
+            <!-- Selected Quest Parchment Inspector -->
+            <aside class="rpg-frame rpg-frame--parchment quest-inspector" id="quest-inspector">
+              <div class="inspector-head">
+                <span class="px-pill px-pill--ink" id="insp-rank-pill">QUEST SCROLL</span>
+                <div class="inspector-head-actions">
+                  <button type="button" class="px-btn px-btn--gold px-btn--xs" id="btn-insp-focus" title="立即为此任务开启专注结界">⚔ 立即专注</button>
+                  <button type="button" class="px-btn px-btn--slate px-btn--xs" id="btn-insp-split" title="智能将此任务拆解为 3 个可执行的微步骤">✦ 拆解子步骤</button>
+                </div>
+              </div>
+
+              <h2 class="insp-title" id="insp-title">请选择左侧任意任务查看详情</h2>
+              <div class="insp-meta-row" id="insp-meta-row"></div>
+
+              <!-- Subtasks Section -->
+              <div class="insp-section">
+                <div class="insp-section-head">
+                  <h3>子步骤清单</h3>
+                  <span class="insp-sub-count" id="insp-sub-count">0/0</span>
+                </div>
+                <ul class="subtask-list" id="insp-subtask-list"></ul>
+                <form class="subtask-add-form" id="subtask-add-form">
+                  <input type="text" id="input-subtask" class="parchment-input" placeholder="+ 添加一个 10 分钟小步骤..." maxlength="60" autocomplete="off">
+                  <button type="submit" class="px-btn px-btn--slate px-btn--xs">添加</button>
+                </form>
+              </div>
+
+              <!-- Notes Section -->
+              <div class="insp-section">
+                <div class="insp-section-head">
+                  <h3>卷轴笔记</h3>
+                  <span class="insp-saved-hint" id="insp-saved-hint">自动本地存档</span>
+                </div>
+                <textarea id="input-quest-notes" class="parchment-textarea" rows="4" placeholder="记录思路、会议要点、参考链接或卡点..."></textarea>
+              </div>
+
+              <div class="insp-footer">
+                <button type="button" class="px-btn px-btn--gold px-btn--sm" id="btn-insp-complete">✓ 标记通关</button>
+                <button type="button" class="px-btn px-btn--danger px-btn--sm" id="btn-insp-delete">✕ 删除</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==========================================================
+             REALM 02: TIMELINE (可视化时间块排期)
+        ========================================================== -->
+        <section class="realm-panel" id="realm-timeline" role="tabpanel" aria-labelledby="nav-realm-timeline" hidden>
+          <div class="realm-top-bar">
+            <div>
+              <p class="realm-kicker">REALM 02 · CLOCKWORK TIMELINE</p>
+              <h2 class="realm-title">今日时间轴排期</h2>
+            </div>
+            <div class="timeline-actions">
+              <button type="button" class="px-btn px-btn--gold px-btn--sm" id="btn-auto-schedule">✦ 一键智能排期</button>
+              <button type="button" class="px-btn px-btn--slate px-btn--sm" id="btn-clear-schedule">清空时段</button>
+            </div>
+          </div>
+
+          <div class="timeline-layout">
+            <!-- Unscheduled Quests Pool -->
+            <div class="rpg-frame unscheduled-pool">
+              <div class="menu-box-header">
+                <span class="px-code">UNSCHEDULED POOL</span>
+                <span class="pool-hint">先点选任务，再点击右侧时间槽</span>
+              </div>
+              <div class="pool-list" id="unscheduled-pool-list"></div>
+            </div>
+
+            <!-- Hourly Time-Block Grid -->
+            <div class="rpg-frame timeline-grid-box">
+              <div class="menu-box-header">
+                <span class="px-code">08:00 – 22:00 SCHEDULE</span>
+                <span class="pool-hint" id="timeline-load-summary">已排期 0 分钟 · 节奏从容</span>
+              </div>
+              <div class="hour-slots" id="hour-slots"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================================
+             REALM 03: FOCUS SANCTUM (沉浸专注结界 + 白噪音混音)
+        ========================================================== -->
+        <section class="realm-panel" id="realm-focus" role="tabpanel" aria-labelledby="nav-realm-focus" hidden>
+          <div class="realm-top-bar">
+            <div>
+              <p class="realm-kicker">REALM 03 · DEEP FOCUS SANCTUM</p>
+              <h2 class="realm-title">沉浸专注结界</h2>
+            </div>
+            <div class="focus-presets" role="group" aria-label="专注时长预设">
+              <button type="button" class="filter-chip is-active" data-preset="25" id="preset-25">25m 经典</button>
+              <button type="button" class="filter-chip" data-preset="50" id="preset-50">50m 深度</button>
+              <button type="button" class="filter-chip" data-preset="90" id="preset-90">90m 史诗</button>
+              <button type="button" class="filter-chip" data-preset="5" id="preset-5">5m 篝火小憩</button>
+            </div>
+          </div>
+
+          <div class="focus-layout">
+            <!-- Centerpiece Focus Timer & Distraction Barrier -->
+            <div class="rpg-frame focus-console">
+              <div class="focus-bind-row">
+                <label for="select-focus-quest" class="focus-bind-label">当前攻略目标：</label>
+                <select id="select-focus-quest" class="px-select px-select--wide"></select>
+              </div>
+
+              <div class="focus-dial-box" id="focus-dial-box">
+                <span class="focus-phase-tag" id="focus-phase-tag">READY · 结界待启</span>
+                <div class="focus-timer-big" id="focus-timer-big">25:00</div>
+                <div class="px-bar px-bar--lg focus-progress-bar">
+                  <div class="px-bar-fill px-bar-fill--emerald" id="focus-progress-fill" style="width: 100%;"></div>
+                </div>
+                <p class="focus-reward-note" id="focus-reward-note">完成本轮结界可获 +120 XP 与 1 颗生态晨露，驱动浮空岛生长</p>
+              </div>
+
+              <div class="focus-controls-row">
+                <button type="button" class="px-btn px-btn--gold" id="btn-focus-start">▶ 启动专注结界</button>
+                <button type="button" class="px-btn px-btn--slate" id="btn-focus-reset">↻ 重置计时</button>
+                <button type="button" class="px-btn px-btn--emerald" id="btn-focus-finish" title="立刻结算本轮专注并获得经验与生态成长">✦ 提前凯旋</button>
+              </div>
+            </div>
+
+            <!-- Synthesized Pixel Ambient Soundscape Mixer -->
+            <div class="rpg-frame ambient-mixer">
+              <div class="menu-box-header">
+                <span class="px-code">AMBIENT SOUNDSCAPE</span>
+                <span class="pool-hint">纯 Web Audio 实时合成</span>
+              </div>
+              <p class="ambient-intro">点亮任意环境音景，可自由叠层混音，助你 10 秒落入纯净心流：</p>
+
+              <div class="sound-cards" id="sound-cards">
+                <button type="button" class="sound-card" data-sound="rain" id="sound-rain" aria-pressed="false">
+                  <span class="sound-icon" aria-hidden="true">☂</span>
+                  <span class="sound-info">
+                    <span class="sound-name">雨夜工坊</span>
+                    <span class="sound-desc">柔和白噪细雨落窗</span>
+                  </span>
+                  <span class="sound-state">OFF</span>
+                </button>
+
+                <button type="button" class="sound-card" data-sound="hearth" id="sound-hearth" aria-pressed="false">
+                  <span class="sound-icon" aria-hidden="true">🜂</span>
+                  <span class="sound-info">
+                    <span class="sound-name">壁炉暖火</span>
+                    <span class="sound-desc">低频柴火温暖轰鸣</span>
+                  </span>
+                  <span class="sound-state">OFF</span>
+                </button>
+
+                <button type="button" class="sound-card" data-sound="wind" id="sound-wind" aria-pressed="false">
+                  <span class="sound-icon" aria-hidden="true">〰</span>
+                  <span class="sound-info">
+                    <span class="sound-name">云海微风</span>
+                    <span class="sound-desc">浮空要塞拂风气声</span>
+                  </span>
+                  <span class="sound-state">OFF</span>
+                </button>
+
+                <button type="button" class="sound-card" data-sound="clock" id="sound-clock" aria-pressed="false">
+                  <span class="sound-icon" aria-hidden="true">◷</span>
+                  <span class="sound-info">
+                    <span class="sound-name">钟楼滴答</span>
+                    <span class="sound-desc">60BPM 沉稳节奏脉冲</span>
+                  </span>
+                  <span class="sound-state">OFF</span>
+                </button>
+              </div>
+
+              <div class="ambient-volume-row">
+                <label for="input-ambient-vol">环境音音量</label>
+                <input type="range" id="input-ambient-vol" min="0" max="100" value="45">
+                <span id="ambient-vol-val">45%</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==========================================================
+             REALM 04: SANCTUARY & REVIEW (治愈生态养成与周度复盘)
+        ========================================================== -->
+        <section class="realm-panel" id="realm-sanctuary" role="tabpanel" aria-labelledby="nav-realm-sanctuary" hidden>
+          <div class="realm-top-bar">
+            <div>
+              <p class="realm-kicker">REALM 04 · COZY SANCTUARY &amp; REVIEW</p>
+              <h2 class="realm-title">生态圣殿与温柔复盘</h2>
+            </div>
+            <div class="timeline-actions">
+              <button type="button" class="px-btn px-btn--gold px-btn--sm" id="btn-evening-clear">☽ 晚间清空顺延</button>
+              <button type="button" class="px-btn px-btn--slate px-btn--sm" id="btn-export-save">⇩ 导出存档 JSON</button>
+            </div>
+          </div>
+
+          <div class="sanctuary-grid">
+            <!-- 5-Stage Living World Milestones -->
+            <div class="rpg-frame milestones-box">
+              <div class="menu-box-header">
+                <span class="px-code">ISLAND EVOLUTION</span>
+                <span class="pool-hint" id="sanctuary-total-dewdrops">已收集 2 颗生态晨露</span>
+              </div>
+              <p class="milestones-desc">每完成 1 项任务或 1 轮专注结界，你的浮空岛就会生长一步——没有扣分惩罚，只有真实可见的积累。</p>
+              <ol class="milestone-list" id="milestone-list"></ol>
+            </div>
+
+            <!-- Cozy Grace Shield + Weekly Heatmap -->
+            <div class="sanctuary-right-col">
+              <div class="rpg-frame shield-box">
+                <div class="menu-box-header">
+                  <span class="px-code">COZY GRACE SHIELD</span>
+                  <span class="px-pill px-pill--emerald" id="shield-status-pill">护盾就绪</span>
+                </div>
+                <p class="shield-desc">
+                  人生总有需要喘息的日子。每周你都会自动获得 1 枚<strong>宽容护盾</strong>——哪怕今天需要完全休息，启用护盾即可温柔保留你的 <strong id="shield-streak-num">5 天</strong> 连续记录，不留红字愧疚。
+                </p>
+                <div class="shield-actions">
+                  <button type="button" class="px-btn px-btn--emerald px-btn--sm" id="btn-use-shield">❖ 启用今日休息护盾</button>
+                  <button type="button" class="px-btn px-btn--slate px-btn--sm" id="btn-reset-demo">↻ 恢复示例存档</button>
+                </div>
+              </div>
+
+              <div class="rpg-frame heatmap-box">
+                <div class="menu-box-header">
+                  <span class="px-code">7-DAY FOCUS HEATMAP</span>
+                  <span class="pool-hint">近 7 天专注节律</span>
+                </div>
+                <div class="heatmap-bars" id="heatmap-bars"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- JRPG GLOBAL COMMAND PALETTE MODAL (⌘K / /) -->
+  <div class="palette-backdrop" id="palette-backdrop" hidden>
+    <div class="rpg-frame palette-modal" role="dialog" aria-modal="true" aria-labelledby="palette-title">
+      <div class="palette-head">
+        <span class="px-code" id="palette-title">▶ COMMAND PALETTE</span>
+        <span class="palette-hint">↑↓ 选择 · Enter 执行 · Esc 关闭</span>
+      </div>
+      <input type="text" id="palette-input" class="palette-input" placeholder="输入指令或搜索任务（例如：晨曦、专注、雨夜、拆解）..." autocomplete="off">
+      <ul class="palette-list" id="palette-list" role="listbox"></ul>
+    </div>
+  </div>
+
+  <!-- TOAST / LEVEL-UP BANNER -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
